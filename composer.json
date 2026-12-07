@@ -1,4 +1,6 @@
 {
+    "name": "leinerstanish/decameron-backend",
+    "description": "REST API for hotel management and room configuration.",
     "type": "project",
     "license": "proprietary",
     "minimum-stability": "stable",
