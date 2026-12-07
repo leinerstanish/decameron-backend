@@ -16,28 +16,14 @@ class HotelRoomConfigRepository extends ServiceEntityRepository
         parent::__construct($registry, HotelRoomConfig::class);
     }
 
-//    /**
-//     * @return HotelRoomConfig[] Returns an array of HotelRoomConfig objects
-//     */
-//    public function findByExampleField($value): array
-//    {
-//        return $this->createQueryBuilder('h')
-//            ->andWhere('h.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->orderBy('h.id', 'ASC')
-//            ->setMaxResults(10)
-//            ->getQuery()
-//            ->getResult()
-//        ;
-//    }
-
-//    public function findOneBySomeField($value): ?HotelRoomConfig
-//    {
-//        return $this->createQueryBuilder('h')
-//            ->andWhere('h.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->getQuery()
-//            ->getOneOrNullResult()
-//        ;
-//    }
+    public function sumQuantityByHotel(int $hotelId): int
+    {
+        return (int) $this
+            ->createQueryBuilder('config')
+            ->select('COALESCE(SUM(config.quantity), 0)')
+            ->where('IDENTITY(config.hotel) = :hotelId')
+            ->setParameter('hotelId', $hotelId)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
 }
