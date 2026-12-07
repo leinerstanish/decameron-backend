@@ -42,12 +42,12 @@ class RoomOption
         return $this->id;
     }
 
-    public function getRoomType(): ?Accommodation
+    public function getRoomType(): ?RoomType
     {
         return $this->roomType;
     }
 
-    public function setRoomType(?Accommodation $roomType): static
+    public function setRoomType(?RoomType $roomType): static
     {
         $this->roomType = $roomType;
 
