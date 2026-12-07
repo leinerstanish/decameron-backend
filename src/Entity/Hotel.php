@@ -4,6 +4,13 @@ namespace App\Entity;
 
 use App\Repository\HotelRepository;
 use Doctrine\ORM\Mapping as ORM;
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Post;
+use App\DTO\CreateHotelInput;
+use App\State\CreateHotelProcessor;
+use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ORM\Entity(repositoryClass: HotelRepository::class)]
 #[ORM\Table(name: 'hotels')]
@@ -11,26 +18,46 @@ use Doctrine\ORM\Mapping as ORM;
     name: 'uniq_hotel_city_name',
     columns: ['city_id', 'normalized_name']
 )]
+
+#[ApiResource(
+    operations: [
+        new GetCollection(uriTemplate: '/hotels'),
+        new Get(uriTemplate: '/hotels/{id}'),
+        new Post(
+            uriTemplate: '/hotels',
+            input: CreateHotelInput::class,
+            processor: CreateHotelProcessor::class
+        )
+    ],
+    normalizationContext: ['groups' => ['hotel:read']]
+)]
+
 class Hotel
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['hotel:read'])]
     private ?int $id = null;
 
     #[ORM\Column(length: 150)]
+    #[Groups(['hotel:read'])]
     private ?string $name = null;
 
     #[ORM\Column(length: 255)]
+    #[Groups(['hotel:read'])]
     private ?string $address = null;
 
     #[ORM\Column(length: 30)]
+    #[Groups(['hotel:read'])]
     private ?string $taxId = null;
 
     #[ORM\Column]
+    #[Groups(['hotel:read'])]
     private ?int $roomCapacity = null;
 
     #[ORM\Column(length: 150)]
+    #[Groups(['hotel:read'])]
     private ?string $normalizedName = null;
 
     #[ORM\ManyToOne]
