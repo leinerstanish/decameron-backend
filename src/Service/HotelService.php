@@ -38,6 +38,7 @@ final class HotelService
             ->setAddress(trim($input->address))
             ->setTaxId(trim($input->taxId))
             ->setRoomCapacity($input->roomCapacity)
+            ->setImageUrl($input->imageUrl ?: null)
             ->setCity($city);
 
         try {
@@ -96,7 +97,9 @@ final class HotelService
                         ->setAddress(trim($input->address))
                         ->setTaxId(trim($input->taxId))
                         ->setRoomCapacity($input->roomCapacity)
+                        ->setImageUrl($input->imageUrl ?: null)
                         ->setCity($city);
+                        
 
                     return $hotel;
                 }

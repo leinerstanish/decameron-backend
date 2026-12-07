@@ -1,6 +1,4 @@
-<?php
-
-declare(strict_types=1);
+<?php declare(strict_types=1);
 
 namespace App\DTO;
 
@@ -25,4 +23,11 @@ final class CreateHotelInput
 
     #[Assert\Range(min: 1, max: 2147483647)]
     public int $cityId = 0;
+
+    #[Assert\Length(max: 2048)]
+    #[Assert\Url(
+        protocols: ['https'],
+        requireTld: true
+    )]
+    public ?string $imageUrl = null;
 }

@@ -71,6 +71,10 @@ class Hotel
     #[Groups(['hotel:read'])]
     private ?string $normalizedName = null;
 
+    #[ORM\Column(length: 2048, nullable: true)]
+    #[Groups(['hotel:read'])]
+    private ?string $imageUrl = null;
+
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
     private ?City $city = null;
@@ -153,6 +157,18 @@ class Hotel
     public function setCity(?City $city): static
     {
         $this->city = $city;
+
+        return $this;
+    }
+
+    public function getImageUrl(): ?string
+    {
+        return $this->imageUrl;
+    }
+
+    public function setImageUrl(?string $imageUrl): static
+    {
+        $this->imageUrl = $imageUrl;
 
         return $this;
     }
