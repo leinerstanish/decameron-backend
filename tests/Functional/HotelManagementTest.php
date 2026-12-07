@@ -1,11 +1,12 @@
-<?php
-
-declare(strict_types=1);
+<?php declare(strict_types=1);
 
 namespace App\Tests\Functional;
 
-use Symfony\Bundle\FrameworkBundle\KernelBrowser;
+use App\Entity\User;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 final class HotelManagementTest extends WebTestCase
 {
@@ -22,6 +23,49 @@ final class HotelManagementTest extends WebTestCase
             'app_test',
             $connection->fetchOne('SELECT current_database()')
         );
+
+        // Creamos un administrador exclusivo para esta prueba.
+        $em = static::getContainer()->get(EntityManagerInterface::class);
+
+        $hasher = static::getContainer()
+            ->get(UserPasswordHasherInterface::class);
+
+        $email = 'test-' . bin2hex(random_bytes(5)) . '@example.com';
+        $password = bin2hex(random_bytes(16));
+
+        $user = new User();
+        $user
+            ->setFullName('Administrador de pruebas')
+            ->setEmail($email)
+            ->setRoles(['ROLE_ADMIN'])
+            ->setIsActive(true);
+
+        $user->setPassword(
+            $hasher->hashPassword($user, $password)
+        );
+
+        $em->persist($user);
+        $em->flush();
+
+        // Iniciamos sesión antes de realizar las operaciones del hotel.
+        $client->jsonRequest('POST', '/api/auth/login', [
+            'email' => $email,
+            'password' => $password,
+        ]);
+
+        self::assertResponseStatusCodeSame(200);
+
+        $token = $this->response($client)['token'];
+
+        $client->setServerParameter(
+            'HTTP_AUTHORIZATION',
+            'Bearer ' . $token
+        );
+
+        // Recuperamos la conexión después del inicio de sesión.
+        $connection = static::getContainer()
+            ->get('doctrine')
+            ->getConnection();
 
         $cityId = (int) $connection->fetchOne(
             "SELECT id FROM cities WHERE name = 'Cartagena'"
