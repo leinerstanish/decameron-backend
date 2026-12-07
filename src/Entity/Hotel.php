@@ -2,14 +2,17 @@
 
 namespace App\Entity;
 
-use App\Repository\HotelRepository;
-use Doctrine\ORM\Mapping as ORM;
 use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Delete;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Post;
+use ApiPlatform\Metadata\Put;
 use App\DTO\CreateHotelInput;
+use App\Repository\HotelRepository;
 use App\State\CreateHotelProcessor;
+use App\State\ManageHotelProcessor;
+use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ORM\Entity(repositoryClass: HotelRepository::class)]
@@ -18,7 +21,6 @@ use Symfony\Component\Serializer\Attribute\Groups;
     name: 'uniq_hotel_city_name',
     columns: ['city_id', 'normalized_name']
 )]
-
 #[ApiResource(
     operations: [
         new GetCollection(uriTemplate: '/hotels'),
@@ -27,11 +29,20 @@ use Symfony\Component\Serializer\Attribute\Groups;
             uriTemplate: '/hotels',
             input: CreateHotelInput::class,
             processor: CreateHotelProcessor::class
+        ),
+        new Put(
+            uriTemplate: '/hotels/{id}',
+            input: CreateHotelInput::class,
+            read: false,
+            processor: ManageHotelProcessor::class
+        ),
+        new Delete(
+            uriTemplate: '/hotels/{id}',
+            processor: ManageHotelProcessor::class
         )
     ],
     normalizationContext: ['groups' => ['hotel:read']]
 )]
-
 class Hotel
 {
     #[ORM\Id]
@@ -80,10 +91,10 @@ class Hotel
 
         $this->normalizedName = mb_strtolower(
             trim(preg_replace('/\s+/u', ' ', $this->name) ?? $this->name),
-        'UTF-8'
-    );
+            'UTF-8'
+        );
 
-      return $this;
+        return $this;
     }
 
     public function getAddress(): ?string

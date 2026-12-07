@@ -3,13 +3,17 @@
 namespace App\Entity;
 
 use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Delete;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Link;
 use ApiPlatform\Metadata\Post;
+use ApiPlatform\Metadata\Put;
 use App\DTO\CreateHotelRoomConfigInput;
+use App\DTO\UpdateHotelRoomConfigInput;
 use App\Repository\HotelRoomConfigRepository;
 use App\State\CreateHotelRoomConfigProcessor;
+use App\State\ManageHotelRoomConfigProcessor;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
 
@@ -41,6 +45,16 @@ use Symfony\Component\Serializer\Attribute\Groups;
             uriTemplate: '/hotel-room-configs',
             input: CreateHotelRoomConfigInput::class,
             processor: CreateHotelRoomConfigProcessor::class
+        ),
+        new Put(
+            uriTemplate: '/hotel-room-configs/{id}',
+            input: UpdateHotelRoomConfigInput::class,
+            read: false,
+            processor: ManageHotelRoomConfigProcessor::class
+        ),
+        new Delete(
+            uriTemplate: '/hotel-room-configs/{id}',
+            processor: ManageHotelRoomConfigProcessor::class
         )
     ],
     normalizationContext: [
