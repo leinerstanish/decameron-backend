@@ -4,6 +4,18 @@ namespace App\Entity;
 
 use App\Repository\CityRepository;
 use Doctrine\ORM\Mapping as ORM;
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
+
+
+#[ApiResource(
+    operations: [
+        new GetCollection(uriTemplate: '/cities'),
+        new Get(uriTemplate: '/cities/{id}')
+    ]
+)]
+
 
 #[ORM\Entity(repositoryClass: CityRepository::class)]
 #[ORM\Table(name: 'cities')]

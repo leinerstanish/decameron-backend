@@ -4,7 +4,17 @@ namespace App\Entity;
 
 use App\Repository\AccommodationRepository;
 use Doctrine\ORM\Mapping as ORM;
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
 
+
+#[ApiResource(
+    operations: [
+        new GetCollection(uriTemplate: '/accommodations'),
+        new Get(uriTemplate: '/accommodations/{id}')
+    ]
+)]
 #[ORM\Entity(repositoryClass: AccommodationRepository::class)]
 #[ORM\Table(name: 'accommodations')]
 #[ORM\UniqueConstraint(

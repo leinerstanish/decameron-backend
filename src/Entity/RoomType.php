@@ -4,7 +4,17 @@ namespace App\Entity;
 
 use App\Repository\RoomTypeRepository;
 use Doctrine\ORM\Mapping as ORM;
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
 
+
+#[ApiResource(
+    operations: [
+        new GetCollection(uriTemplate: '/room-types'),
+        new Get(uriTemplate: '/room-types/{id}')
+    ]
+)]
 #[ORM\Entity(repositoryClass: RoomTypeRepository::class)]
 #[ORM\Table(name: 'room_types')]
 #[ORM\UniqueConstraint(

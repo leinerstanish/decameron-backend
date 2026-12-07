@@ -4,6 +4,17 @@ namespace App\Entity;
 
 use App\Repository\RoomOptionRepository;
 use Doctrine\ORM\Mapping as ORM;
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
+
+
+#[ApiResource(
+    operations: [
+        new GetCollection(uriTemplate: '/room-options'),
+        new Get(uriTemplate: '/room-options/{id}')
+    ]
+)]
 
 #[ORM\Entity(repositoryClass: RoomOptionRepository::class)]
 #[ORM\Table(name: 'room_options')]
