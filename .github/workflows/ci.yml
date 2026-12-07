@@ -10,29 +10,62 @@ permissions:
   contents: read
 
 jobs:
-  quality:
+  test:
     runs-on: ubuntu-latest
 
+    env:
+      APP_ENV: test
+      DATABASE_URL: "postgresql://app:ci_password@127.0.0.1:5432/app?serverVersion=16&charset=utf8"
+
+    services:
+      # Base de datos temporal para ejecutar las pruebas.
+      postgres:
+        image: postgres:16-alpine
+
+        env:
+          POSTGRES_USER: app
+          POSTGRES_PASSWORD: ci_password
+          POSTGRES_DB: app_test
+
+        ports:
+          - 5432:5432
+
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
     steps:
-      - name: Checkout repository
+      - name: Download repository
         uses: actions/checkout@v4
 
-      - name: Setup PHP
+      - name: Configure PHP
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
-          extensions: pdo_pgsql, intl, mbstring
-          tools: composer:v2
+          extensions: pdo_pgsql, intl, mbstring, dom, xml
           coverage: none
+          tools: composer:v2
 
       - name: Validate Composer
-        run: composer validate
+        run: composer validate --strict
 
       - name: Install dependencies
-        run: composer install --prefer-dist --no-interaction --no-progress
+        run: composer install --no-interaction --prefer-dist --no-progress
 
-      - name: Check Symfony container
+      - name: Validate Symfony container
         run: php bin/console lint:container
 
       - name: Check PHP syntax
-        run: find src -name '*.php' -print0 | xargs -0 -n1 php -l
+        run: find src tests -name '*.php' -exec php -l {} \;
+
+      # Preparamos la estructura y los catálogos antes de las pruebas.
+      - name: Run database migrations
+        run: php bin/console doctrine:migrations:migrate --env=test --no-interaction
+
+      - name: Validate database schema
+        run: php bin/console doctrine:schema:validate --env=test
+
+      - name: Run functional tests
+        run: php bin/phpunit --testdox
